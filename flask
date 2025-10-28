@@ -1,0 +1,80 @@
+from flask import Flask, render_template, request, redirect, url_for
+
+app = Flask(__name__)
+
+@app.route('/')
+def home():
+    return render_template('index.html')
+
+@app.route('/contact', methods=['GET', 'POST'])
+def contact():
+    if request.method == 'POST':
+        name = request.form.get('name')
+        email = request.form.get('email')
+        message = request.form.get('message')
+        # For now: simple confirmation page. Later you can save to DB or send email.
+        return render_template('contact.html', success=True, name=name)
+    return render_template('contact.html', success=False)
+
+if __name__ == '__main__':
+    app.run(debug=True)
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>My Portfolio</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Hi, I'm Rakesh 👋</h1>
+        <p>I’m a B.Tech student passionate about Web Development and Data Science.</p>
+
+        <h2>Skills</h2>
+        <ul>
+            <li>Python</li>
+            <li>Flask</li>
+            <li>HTML & CSS</li>
+            <li>Data Science</li>
+        </ul>
+
+        <a class="btn" href="{{ url_for('contact') }}">Contact Me</a>
+    </div>
+</body>
+</html>
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Contact</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Contact Me</h1>
+
+        {% if success %}
+            <p>Thank you, {{ name }}! Your message was received.</p>
+            <a class="btn" href="{{ url_for('home') }}">Back to Home</a>
+        {% else %}
+            <form method="post" action="{{ url_for('contact') }}">
+                <label>Name</label><br>
+                <input type="text" name="name" required><br>
+                <label>Email</label><br>
+                <input type="email" name="email" required><br>
+                <label>Message</label><br>
+                <textarea name="message" rows="5" required></textarea><br>
+                <button class="btn" type="submit">Send</button>
+            </form>
+            <a class="btn" href="{{ url_for('home') }}">Back</a>
+        {% endif %}
+    </div>
+</body>
+</html>
